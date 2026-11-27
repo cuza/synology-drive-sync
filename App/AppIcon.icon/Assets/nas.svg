@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- chassis, with the bay openings and the lights cut out -->
+  <path fill="#ffffff" fill-rule="evenodd" d="
+    M256 248h512a64 64 0 0 1 64 64v384a64 64 0 0 1-64 64H256a64 64 0 0 1-64-64V312a64 64 0 0 1 64-64z
+    M268 304a20 20 0 0 0-20 20v296a20 20 0 0 0 20 20h72a20 20 0 0 0 20-20V324a20 20 0 0 0-20-20z
+    M400 304a20 20 0 0 0-20 20v296a20 20 0 0 0 20 20h72a20 20 0 0 0 20-20V324a20 20 0 0 0-20-20z
+    M532 304a20 20 0 0 0-20 20v296a20 20 0 0 0 20 20h72a20 20 0 0 0 20-20V324a20 20 0 0 0-20-20z
+    M664 304a20 20 0 0 0-20 20v296a20 20 0 0 0 20 20h72a20 20 0 0 0 20-20V324a20 20 0 0 0-20-20z
+    M440 680a20 20 0 1 0 0 40 20 20 0 0 0 0-40z
+    M512 680a20 20 0 1 0 0 40 20 20 0 0 0 0-40z
+    M584 680a20 20 0 1 0 0 40 20 20 0 0 0 0-40z"/>
+  <!-- drive trays -->
+  <g fill="#ffffff" fill-opacity="0.55">
+    <rect x="262" y="318" width="84" height="308" rx="12"/>
+    <rect x="394" y="318" width="84" height="308" rx="12"/>
+    <rect x="526" y="318" width="84" height="308" rx="12"/>
+    <rect x="658" y="318" width="84" height="308" rx="12"/>
+  </g>
+  <!-- tray handles -->
+  <g fill="#ffffff">
+    <rect x="290" y="346" width="28" height="64" rx="10"/>
+    <rect x="422" y="346" width="28" height="64" rx="10"/>
+    <rect x="554" y="346" width="28" height="64" rx="10"/>
+    <rect x="686" y="346" width="28" height="64" rx="10"/>
+  </g>
+  <!-- lights -->
+  <g fill="#7CFFB2">
+    <circle cx="440" cy="700" r="13"/><circle cx="512" cy="700" r="13"/><circle cx="584" cy="700" r="13"/>
+  </g>
+</svg>

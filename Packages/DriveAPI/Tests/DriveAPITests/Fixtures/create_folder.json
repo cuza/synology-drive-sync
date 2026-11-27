@@ -1,0 +1,38 @@
+{
+  "data": {
+    "capabilities": {
+      "can_auto_lock": false,
+      "can_comment": true,
+      "can_delete": true,
+      "can_download": true,
+      "can_encrypt": true,
+      "can_lock": false,
+      "can_organize": true,
+      "can_preview": true,
+      "can_read": true,
+      "can_rename": true,
+      "can_share": true,
+      "can_sync": true,
+      "can_write": true
+    },
+    "change_id": 1922,
+    "change_time": 1795744896,
+    "content_type": "dir",
+    "created_time": 1795744896,
+    "display_path": "/mydrive/sds-scratch",
+    "encrypted": false,
+    "file_id": "100000000000000003",
+    "hash": "",
+    "max_id": 1922,
+    "modified_time": 1795744896,
+    "name": "sds-scratch",
+    "parent_id": "100000000000000007",
+    "removed": false,
+    "size": 0,
+    "starred": false,
+    "sync_id": 1922,
+    "type": "dir",
+    "version_id": "1922"
+  },
+  "success": true
+}

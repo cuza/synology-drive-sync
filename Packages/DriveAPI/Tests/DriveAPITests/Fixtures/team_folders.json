@@ -1,0 +1,26 @@
+{
+  "data": {
+    "items": [
+      {
+        "capabilities": {
+          "can_comment": true,
+          "can_delete": true,
+          "can_download": true,
+          "can_encrypt": true,
+          "can_organize": true,
+          "can_preview": true,
+          "can_read": true,
+          "can_rename": true,
+          "can_share": true,
+          "can_sync": true,
+          "can_write": true
+        },
+        "file_id": "100000000000000006",
+        "name": "Team Folder",
+        "team_id": "1"
+      }
+    ],
+    "total": 1
+  },
+  "success": true
+}

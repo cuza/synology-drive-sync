@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AppGroup</key>
+	<string>$(TeamIdentifierPrefix)dev.cuza.SynologyDriveSync</string>
+	<key>AppIdentifierPrefix</key>
+	<string>$(AppIdentifierPrefix)</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Synology Drive</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIcons</key>
+	<dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict>
+			<key>CFBundleSymbolName</key>
+			<string>nas</string>
+		</dict>
+	</dict>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>XPC!</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionFileProviderActions</key>
+		<array>
+			<dict>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>SUBQUERY(fileproviderItems, $item, $item.userInfo.kept != YES).@count &gt; 0</string>
+				<key>NSExtensionFileProviderActionIdentifier</key>
+				<string>dev.cuza.SynologyDriveSync.keep</string>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Keep Downloaded</string>
+			</dict>
+			<dict>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>SUBQUERY(fileproviderItems, $item, $item.userInfo.kept == YES).@count &gt; 0</string>
+				<key>NSExtensionFileProviderActionIdentifier</key>
+				<string>dev.cuza.SynologyDriveSync.unkeep</string>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Stop Keeping Downloaded</string>
+			</dict>
+			<dict>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>SUBQUERY(fileproviderItems, $item, $item.userInfo.starred != YES).@count &gt; 0</string>
+				<key>NSExtensionFileProviderActionIdentifier</key>
+				<string>dev.cuza.SynologyDriveSync.star</string>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Add Star</string>
+			</dict>
+			<dict>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>SUBQUERY(fileproviderItems, $item, $item.userInfo.starred == YES).@count &gt; 0</string>
+				<key>NSExtensionFileProviderActionIdentifier</key>
+				<string>dev.cuza.SynologyDriveSync.unstar</string>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Remove Star</string>
+			</dict>
+			<dict>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>fileproviderItems.@count == 1</string>
+				<key>NSExtensionFileProviderActionIdentifier</key>
+				<string>dev.cuza.SynologyDriveSync.shareoptions</string>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Sharing Options…</string>
+			</dict>
+			<dict>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>fileproviderItems.@count == 1</string>
+				<key>NSExtensionFileProviderActionIdentifier</key>
+				<string>dev.cuza.SynologyDriveSync.versions</string>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Show Versions</string>
+			</dict>
+		</array>
+		<key>NSExtensionFileProviderDocumentGroup</key>
+		<string>$(TeamIdentifierPrefix)dev.cuza.SynologyDriveSync</string>
+		<key>NSExtensionFileProviderSupportsEnumeration</key>
+		<true/>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.fileprovider-nonui</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).FileProviderExtension</string>
+		<key>NSFileProviderDecorations</key>
+		<array>
+			<dict>
+				<key>BadgeImageType</key>
+				<string>dev.cuza.SynologyDriveSync.badge.starred</string>
+				<key>Category</key>
+				<string>Badge</string>
+				<key>Identifier</key>
+				<string>dev.cuza.SynologyDriveSync.starred</string>
+				<key>Label</key>
+				<string>Starred</string>
+			</dict>
+			<dict>
+				<key>BadgeImageType</key>
+				<string>dev.cuza.SynologyDriveSync.badge.shared</string>
+				<key>Category</key>
+				<string>Badge</string>
+				<key>Identifier</key>
+				<string>dev.cuza.SynologyDriveSync.shared</string>
+				<key>Label</key>
+				<string>Shared</string>
+			</dict>
+		</array>
+	</dict>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>com.apple.icon-decoration.badge</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Starred</string>
+			<key>UTTypeIconFile</key>
+			<string>starred-badge.icns</string>
+			<key>UTTypeIdentifier</key>
+			<string>dev.cuza.SynologyDriveSync.badge.starred</string>
+		</dict>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>com.apple.icon-decoration.badge</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Shared</string>
+			<key>UTTypeIconFile</key>
+			<string>shared-badge.icns</string>
+			<key>UTTypeIdentifier</key>
+			<string>dev.cuza.SynologyDriveSync.badge.shared</string>
+		</dict>
+	</array>
+</dict>
+</plist>

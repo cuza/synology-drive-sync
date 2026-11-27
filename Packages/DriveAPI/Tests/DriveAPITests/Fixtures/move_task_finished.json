@@ -1,0 +1,21 @@
+{
+  "data": {
+    "progress": 100,
+    "result": {
+      "action": "move",
+      "errors": [],
+      "targets": [
+        {
+          "file_id": "100000000000000005",
+          "file_size": 18,
+          "file_type": "file",
+          "name": "renamed.txt",
+          "parent_id": "100000000000000002"
+        }
+      ]
+    },
+    "status": "finished",
+    "task_id": "task-1"
+  },
+  "success": true
+}

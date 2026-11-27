@@ -1,0 +1,38 @@
+{
+  "data": {
+    "capabilities": {
+      "can_auto_lock": false,
+      "can_comment": true,
+      "can_delete": true,
+      "can_download": true,
+      "can_encrypt": true,
+      "can_lock": false,
+      "can_organize": true,
+      "can_preview": true,
+      "can_read": true,
+      "can_rename": true,
+      "can_share": true,
+      "can_sync": true,
+      "can_write": true
+    },
+    "change_id": 1936,
+    "change_time": 1795745031,
+    "content_type": "document",
+    "created_time": 1795745031,
+    "display_path": "/mydrive/sds-scratch/sub/m.txt",
+    "encrypted": false,
+    "file_id": "100000000000000001",
+    "hash": "4a0500cb9e53548df3d7c1a96401b9e2",
+    "max_id": 1936,
+    "modified_time": 1700000000,
+    "name": "m.txt",
+    "parent_id": "100000000000000002",
+    "removed": false,
+    "size": 11,
+    "starred": false,
+    "sync_id": 1936,
+    "type": "file",
+    "version_id": "1936"
+  },
+  "success": true
+}

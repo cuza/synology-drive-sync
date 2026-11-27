@@ -1,0 +1,11 @@
+refs/
+*.xapk
+.build/
+build/
+DerivedData/
+*.xcodeproj
+Config/Local.xcconfig
+.DS_Store
+.superpowers/
+.swiftpm/
+.claude/

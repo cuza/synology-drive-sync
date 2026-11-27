@@ -1,0 +1,38 @@
+{
+  "data": {
+    "capabilities": {
+      "can_auto_lock": false,
+      "can_comment": true,
+      "can_delete": true,
+      "can_download": true,
+      "can_encrypt": true,
+      "can_lock": false,
+      "can_organize": true,
+      "can_preview": true,
+      "can_read": true,
+      "can_rename": true,
+      "can_share": true,
+      "can_sync": true,
+      "can_write": true
+    },
+    "change_id": 1937,
+    "change_time": 1795745031,
+    "content_type": "document",
+    "created_time": 1795745031,
+    "display_path": "/mydrive/sds-scratch/sub/u.txt",
+    "encrypted": false,
+    "file_id": "100000000000000009",
+    "hash": "5239edb08f0c6195c6893d2d8fe328dc",
+    "max_id": 1937,
+    "modified_time": 1795745031,
+    "name": "u.txt",
+    "parent_id": "100000000000000002",
+    "removed": false,
+    "size": 10,
+    "starred": false,
+    "sync_id": 1937,
+    "type": "file",
+    "version_id": "1937"
+  },
+  "success": true
+}

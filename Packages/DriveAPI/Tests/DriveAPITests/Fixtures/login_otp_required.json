@@ -1,0 +1,14 @@
+{
+  "error": {
+    "code": 403,
+    "errors": {
+      "token": "scrubbed",
+      "types": [
+        {
+          "type": "otp"
+        }
+      ]
+    }
+  },
+  "success": false
+}
