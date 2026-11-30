@@ -1,6 +1,6 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-srgb:0.10000,0.45000,0.90000,1.00000"
+    "automatic-gradient" : "extended-srgb:0.38039,0.33333,0.96078,1.00000"
   },
   "groups" : [
     {
@@ -11,7 +11,7 @@
           "image-name" : "nas.svg",
           "name" : "nas",
           "position" : {
-            "scale" : 1,
+            "scale" : 1.25,
             "translation-in-points" : [
               0,
               0
