@@ -193,6 +193,31 @@ final class ChangeWalkerTests: XCTestCase {
         XCTAssertEqual(second.deletedIDs, [file])
     }
 
+    func testFileUploadedBetweenWalksIsNotReportedAsAServerChange() async throws {
+        // The first walk's listing of the folder predates the upload. Applying it later must not
+        // drop the uploaded file from the snapshot, or the next walk reports it as new and evicts it.
+        let anchor = try await systemListsRoot()
+        try await systemLists(myDrive)
+        drive.add("from another device.txt", in: myDrive)
+        let first = try await walker.changes(since: anchor)
+        let file = drive.add("uploaded from this Mac.txt", in: myDrive)
+        try walker.noteLocalChange(try await drive.item(id: file))
+        let second = try await walker.changes(since: first.anchor)
+        XCTAssertEqual(second.updated, [])
+    }
+
+    func testItemTrashedOnThisMacBetweenWalksIsNotReportedDeleted() async throws {
+        let file = drive.add("a.txt", in: myDrive)
+        let anchor = try await systemListsRoot()
+        try await systemLists(myDrive)
+        drive.add("from another device.txt", in: myDrive)
+        let first = try await walker.changes(since: anchor)
+        drive.remove(file)
+        try walker.noteLocalRemoval(of: file, from: myDrive)
+        let second = try await walker.changes(since: first.anchor)
+        XCTAssertEqual(second.deletedIDs, [])
+    }
+
     func testLocalChangeInAFolderNobodyWatchesIsIgnored() async throws {
         let folder = drive.add("f", in: myDrive, dir: true)
         let file = drive.add("a.txt", in: folder)

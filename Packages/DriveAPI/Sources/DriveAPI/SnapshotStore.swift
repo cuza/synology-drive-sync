@@ -17,12 +17,20 @@ public protocol SnapshotStore: Sendable {
     func resolveStage(reached anchor: Data) throws
 }
 
+/// What a change walk found, as changes per folder rather than whole listings. It is applied over
+/// the snapshots as they are when it resolves, so an item this Mac noted after the walk listed its
+/// folder is kept.
 public struct SnapshotUpdate: Codable, Equatable, Sendable {
+    /// Children added or changed, per folder.
     public var set: [String: [String: Int64]]
+    /// Children gone, per folder.
+    public var unset: [String: Set<String>]
+    /// Folders whose snapshots are dropped.
     public var remove: Set<String>
 
-    public init(set: [String: [String: Int64]] = [:], remove: Set<String> = []) {
+    public init(set: [String: [String: Int64]] = [:], unset: [String: Set<String>] = [:], remove: Set<String> = []) {
         self.set = set
+        self.unset = unset
         self.remove = remove
     }
 }
@@ -76,7 +84,12 @@ public struct FileSnapshotStore: SnapshotStore {
         guard let data = try? Data(contentsOf: stageFile) else { return }
         try? FileManager.default.removeItem(at: stageFile)
         guard let staged = try? JSONDecoder().decode(Staged.self, from: data), staged.anchor == anchor else { return }
-        for (folderID, children) in staged.update.set { try setChildren(children, of: folderID) }
+        for folderID in Set(staged.update.set.keys).union(staged.update.unset.keys) {
+            var children = try self.children(of: folderID) ?? [:]
+            children.merge(staged.update.set[folderID] ?? [:]) { $1 }
+            for id in staged.update.unset[folderID] ?? [] { children[id] = nil }
+            try setChildren(children, of: folderID)
+        }
         try remove(folderIDs: staged.update.remove)
     }
 

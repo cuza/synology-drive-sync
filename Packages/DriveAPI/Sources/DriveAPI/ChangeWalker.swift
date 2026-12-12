@@ -160,7 +160,7 @@ public struct ChangeWalker: Sendable {
             gone.insert(id)
         }
         update.remove = gone
-        for id in gone { update.set[id] = nil }
+        for id in gone { update.set[id] = nil; update.unset[id] = nil }
         try snapshots.stage(update, reaching: current.data)
         changes.deletedIDs.subtract(changes.updated.map(\.fileID))
         return changes
@@ -168,9 +168,13 @@ public struct ChangeWalker: Sendable {
 
     private func diff(_ items: [DriveItem], against folderID: String, into changes: inout ChangeSet, _ update: inout SnapshotUpdate) throws {
         let before = try snapshots.children(of: folderID) ?? [:]
-        changes.updated += items.filter { before[$0.fileID] != $0.syncID }
-        changes.deletedIDs.formUnion(Set(before.keys).subtracting(items.map(\.fileID)))
-        update.set[folderID] = Dictionary(items.map { ($0.fileID, $0.syncID) }, uniquingKeysWith: { $1 })
+        let changed = items.filter { before[$0.fileID] != $0.syncID }
+        let gone = Set(before.keys).subtracting(items.map(\.fileID))
+        changes.updated += changed
+        changes.deletedIDs.formUnion(gone)
+        // Only what changed is staged. A whole listing would undo items this Mac notes before it applies.
+        if !changed.isEmpty { update.set[folderID] = Dictionary(changed.map { ($0.fileID, $0.syncID) }, uniquingKeysWith: { $1 }) }
+        if !gone.isEmpty { update.unset[folderID] = gone }
     }
 
     private static func anchor(of tops: [DriveItem]) -> SyncAnchor {
