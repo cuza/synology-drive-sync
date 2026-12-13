@@ -55,6 +55,22 @@ final class FakeDrive: DriveService, @unchecked Sendable {
         return add(old.name, in: parent, dir: old.isDirectory)
     }
 
+    /// Old ids the server still answers for, each with the id the folder has now.
+    private var aliases: [String: String] = [:]
+
+    /// The real server gives a folder put back from the trash a new id, and keeps answering
+    /// listings of the old one with the same children.
+    @discardableResult
+    func reidentify(_ id: String) -> String {
+        var folder = items.removeValue(forKey: id)!
+        folder.fileID = newID()
+        folder.syncID = bump(folder.parentID)
+        items[folder.fileID] = folder
+        for child in items.values where child.parentID == id { items[child.fileID]!.parentID = folder.fileID }
+        aliases[id] = folder.fileID
+        return folder.fileID
+    }
+
     private func newID() -> String {
         nextID += 1
         return String(nextID)
@@ -100,6 +116,7 @@ final class FakeDrive: DriveService, @unchecked Sendable {
         if listDelay > 0 { try await Task.sleep(for: .seconds(listDelay)) }
         return try lock.withLock {
             if let error = failing[id] { throw error }
+            let id = aliases[id] ?? id
             guard items[id] != nil else { throw DriveError.notFound }
             return items.values.filter { $0.parentID == id }.sorted { $0.fileID < $1.fileID }
         }

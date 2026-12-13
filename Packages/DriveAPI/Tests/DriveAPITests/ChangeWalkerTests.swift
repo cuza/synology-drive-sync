@@ -218,6 +218,30 @@ final class ChangeWalkerTests: XCTestCase {
         XCTAssertEqual(second.deletedIDs, [])
     }
 
+    func testUploadIntoAFolderWhoseOldIDIsStillWatchedIsNotReported() async throws {
+        // A folder trashed and put back on this Mac has a new id. The server still lists the old
+        // id, with the same children. The old id's snapshot must not turn every later upload
+        // into a server change.
+        let old = drive.add("f", in: myDrive, dir: true)
+        drive.add("a.txt", in: old)
+        let anchor = try await systemListsRoot()
+        try await systemLists(myDrive)
+        try await systemLists(old)
+        try walker.noteLocalRemoval(of: old, from: myDrive)
+        let folder = drive.reidentify(old)
+        try walker.watchNewFolder(folder)
+        try walker.noteLocalChange(try await drive.item(id: folder))
+        try await systemLists(folder)
+        let file = drive.add("uploaded from this Mac.txt", in: folder)
+        try walker.noteLocalChange(try await drive.item(id: file))
+        let first = try await walker.changes(since: anchor)
+        XCTAssertEqual(first.updated, [])
+        XCTAssertEqual(first.deletedIDs, [])
+        _ = try await walker.changes(since: first.anchor)
+        XCTAssertFalse(try store.folderIDs().contains(old))
+        XCTAssertEqual(try store.children(of: folder)?.count, 2)
+    }
+
     func testLocalChangeInAFolderNobodyWatchesIsIgnored() async throws {
         let folder = drive.add("f", in: myDrive, dir: true)
         let file = drive.add("a.txt", in: folder)

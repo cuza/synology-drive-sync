@@ -133,7 +133,7 @@ public struct ChangeWalker: Sendable {
 
         var update = SnapshotUpdate()
         try diff(tops, against: Self.rootKey, into: &changes, &update)
-        var gone: Set<String> = []
+        var gone: Set<String> = [], stale: Set<String> = []
         let folderIDs = try snapshots.folderIDs().filter { $0 != Self.rootKey }
         // Listed a few at a time. One after another is slow on a drive with many opened folders,
         // and all at once would flood the NAS.
@@ -144,7 +144,16 @@ public struct ChangeWalker: Sendable {
             let tasks = batch.map { folderID in Task { [service] in try await service.children(of: folderID) } }
             for (folderID, task) in zip(batch, tasks) {
                 do {
-                    try diff(try await task.value, against: folderID, into: &changes, &update)
+                    let items = try await task.value
+                    // The server gives a folder a new id when it is moved or put back from the
+                    // trash, and keeps listing the old id with the same children. Once the new id
+                    // is watched, the old one would report every later local change as a server
+                    // change, so its snapshot is dropped.
+                    if let owner = items.first?.parentID, owner != folderID, try snapshots.children(of: owner) != nil {
+                        stale.insert(folderID)
+                        continue
+                    }
+                    try diff(items, against: folderID, into: &changes, &update)
                 } catch DriveError.notFound {
                     gone.insert(folderID)
                 } catch DriveError.permissionDenied {
@@ -159,7 +168,8 @@ public struct ChangeWalker: Sendable {
             doomed += (try snapshots.children(of: id) ?? [:]).keys
             gone.insert(id)
         }
-        update.remove = gone
+        // A stale id shares its children with the folder's current id, so only its own snapshot goes.
+        update.remove = gone.union(stale)
         for id in gone { update.set[id] = nil; update.unset[id] = nil }
         try snapshots.stage(update, reaching: current.data)
         changes.deletedIDs.subtract(changes.updated.map(\.fileID))
