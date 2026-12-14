@@ -178,7 +178,9 @@ public struct ChangeWalker: Sendable {
 
     private func diff(_ items: [DriveItem], against folderID: String, into changes: inout ChangeSet, _ update: inout SnapshotUpdate) throws {
         let before = try snapshots.children(of: folderID) ?? [:]
-        let changed = items.filter { before[$0.fileID] != $0.syncID }
+        // The server raises an item's sync id on every change. A listed id below the stored one is
+        // a listing taken before a change this Mac has since noted, so it is not a server change.
+        let changed = items.filter { (before[$0.fileID] ?? .min) < $0.syncID }
         let gone = Set(before.keys).subtracting(items.map(\.fileID))
         changes.updated += changed
         changes.deletedIDs.formUnion(gone)

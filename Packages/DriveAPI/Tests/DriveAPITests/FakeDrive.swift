@@ -16,6 +16,9 @@ final class FakeDrive: DriveService, @unchecked Sendable {
     private(set) var maxConcurrentListings = 0
     /// Listing one of these folders throws the given error.
     var failing: [String: DriveError] = [:]
+    /// Runs once, after the next listing is taken and before it is returned. Whatever it changes
+    /// is missing from that listing.
+    var afterNextListing: (() async throws -> Void)?
 
     @discardableResult
     func addTop(_ name: String, counter: Int64 = 1) -> String {
@@ -114,12 +117,15 @@ final class FakeDrive: DriveService, @unchecked Sendable {
         }
         defer { lock.withLock { running -= 1 } }
         if listDelay > 0 { try await Task.sleep(for: .seconds(listDelay)) }
-        return try lock.withLock {
+        let (listing, after) = try lock.withLock {
             if let error = failing[id] { throw error }
             let id = aliases[id] ?? id
             guard items[id] != nil else { throw DriveError.notFound }
-            return items.values.filter { $0.parentID == id }.sorted { $0.fileID < $1.fileID }
+            defer { afterNextListing = nil }
+            return (items.values.filter { $0.parentID == id }.sorted { $0.fileID < $1.fileID }, afterNextListing)
         }
+        try await after?()
+        return listing
     }
 
     func download(id: String, expectedSize: Int64, to destination: URL) async throws { throw DriveError.server(code: -1) }

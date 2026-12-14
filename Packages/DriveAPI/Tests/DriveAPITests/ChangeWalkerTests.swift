@@ -206,6 +206,55 @@ final class ChangeWalkerTests: XCTestCase {
         XCTAssertEqual(second.updated, [])
     }
 
+    /// What the extension does when this Mac saves over a file the server already has.
+    private func savesFromThisMac(_ file: String) async throws {
+        drive.edit(file)
+        try walker.noteLocalChange(try await drive.item(id: file))
+    }
+
+    func testFileSavedSeveralTimesBetweenWalksIsNotReported() async throws {
+        // Each save moves the counter, so a walk runs between saves. No walk may bring back a
+        // sync id from before a later save, or the walk after it evicts the file.
+        let file = drive.add("notes.md", in: myDrive)
+        var anchor = try await systemListsRoot()
+        try await systemLists(myDrive)
+        for _ in 0..<3 {
+            try await savesFromThisMac(file)
+            try await savesFromThisMac(file)
+            let changes = try await walker.changes(since: anchor)
+            XCTAssertEqual(changes.updated, [])
+            anchor = changes.anchor
+        }
+    }
+
+    func testFileSavedAfterAWalkReportedItIsNotReportedAgain() async throws {
+        // The first walk stages the sync id it saw. This Mac then saves a newer version. The staged
+        // id is the older one and must not replace what the save noted.
+        let file = drive.add("notes.md", in: myDrive)
+        let anchor = try await systemListsRoot()
+        try await systemLists(myDrive)
+        drive.edit(file)
+        let first = try await walker.changes(since: anchor)
+        XCTAssertEqual(first.updated.map(\.fileID), [file])
+        try await savesFromThisMac(file)
+        let second = try await walker.changes(since: first.anchor)
+        XCTAssertEqual(second.updated, [])
+    }
+
+    func testFileSavedWhileAWalkListsItsFolderIsNotReported() async throws {
+        // The walk's listing was taken before the save reached the server, and the save was noted
+        // before the walk compared. The listing is the older of the two and is not a server change.
+        let file = drive.add("notes.md", in: myDrive)
+        let anchor = try await systemListsRoot()
+        try await systemLists(myDrive)
+        try await savesFromThisMac(file)
+        drive.afterNextListing = { try await self.savesFromThisMac(file) }
+        let first = try await walker.changes(since: anchor)
+        XCTAssertEqual(first.updated, [])
+        let second = try await walker.changes(since: first.anchor)
+        XCTAssertEqual(second.updated, [])
+    }
+
     func testItemTrashedOnThisMacBetweenWalksIsNotReportedDeleted() async throws {
         let file = drive.add("a.txt", in: myDrive)
         let anchor = try await systemListsRoot()

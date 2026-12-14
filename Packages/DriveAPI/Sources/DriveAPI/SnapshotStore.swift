@@ -86,7 +86,8 @@ public struct FileSnapshotStore: SnapshotStore {
         guard let staged = try? JSONDecoder().decode(Staged.self, from: data), staged.anchor == anchor else { return }
         for folderID in Set(staged.update.set.keys).union(staged.update.unset.keys) {
             var children = try self.children(of: folderID) ?? [:]
-            children.merge(staged.update.set[folderID] ?? [:]) { $1 }
+            // The higher sync id is the newer one. A staged id must not undo a later local change.
+            children.merge(staged.update.set[folderID] ?? [:]) { max($0, $1) }
             for id in staged.update.unset[folderID] ?? [] { children[id] = nil }
             try setChildren(children, of: folderID)
         }
